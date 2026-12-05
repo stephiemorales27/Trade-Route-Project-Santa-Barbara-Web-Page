@@ -1,6 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
@@ -9,28 +7,36 @@ require 'PHPMailer/Exception.php';
 require 'PHPMailer/PHPMailer.php';
 require 'PHPMailer/SMTP.php';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = $_POST['name'];
-    $phone = $_POST['phone'];
-    $email = $_POST['email'];
-    $subject = $_POST['subject'];
-    $message = $_POST['message'];
+// Credenciales fuera del código (config.php no se sube a GitHub)
+$config = require __DIR__ . '/config.php';
 
-    // Crear una instancia de PHPMailer
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // htmlspecialchars evita que alguien inyecte HTML en el correo
+    $name    = htmlspecialchars($_POST['name'] ?? '');
+    $phone   = htmlspecialchars($_POST['phone'] ?? '');
+    $email   = filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL);
+    $subject = htmlspecialchars($_POST['subject'] ?? '');
+    $message = nl2br(htmlspecialchars($_POST['message'] ?? ''));
+
+    if (!$email) {
+        echo 'El correo ingresado no es válido.';
+        exit;
+    }
+
     $mail = new PHPMailer(true);
 
     try {
         $mail->isSMTP();
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
-        $mail->Username = 'mailprueba155@gmail.com';           //credenciales de donde se envian los correos
-        $mail->Password = 'muhyghlyjlmpjowv';
+        $mail->Username = $config['smtp_user'];
+        $mail->Password = $config['smtp_pass'];
         $mail->SMTPSecure = 'ssl';
         $mail->Port = 465;
 
-        $mail->setFrom('mailprueba155@gmail.com', 'Ruta Comercial Santa Barbara');      //send from
+        $mail->setFrom($config['smtp_user'], 'Ruta Comercial Santa Barbara');
         $mail->addReplyTo($email, $name);
-        $mail->addAddress('ofifam@santabarbara.go.cr');     //correo destino
+        $mail->addAddress(''to_email'');
 
         $mail->isHTML(true);
         $mail->Subject = $subject;
@@ -41,18 +47,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                        <p><strong>Asunto:</strong> ' . $subject . '</p>
                        <p><strong>Mensaje:</strong> ' . $message . '</p>';
 
-        // Agregar imagen adjunta si se seleccionó un archivo
         if (isset($_FILES['attachment']) && $_FILES['attachment']['error'] == UPLOAD_ERR_OK) {
-            $attachmentPath = $_FILES['attachment']['tmp_name'];
-            $attachmentName = $_FILES['attachment']['name'];
-            $mail->addAttachment($attachmentPath, $attachmentName);
+            $mail->addAttachment($_FILES['attachment']['tmp_name'], $_FILES['attachment']['name']);
         }
 
         $mail->send();
-        echo 'El mensaje ha sido enviado.';
         header("Location: success.html");
+        exit;
     } catch (Exception $e) {
-        echo 'El mensaje no pudo ser enviado. Error del correo: ' . $mail->ErrorInfo;
+        // No mostramos detalles internos al visitante
+        error_log('Mail error: ' . $mail->ErrorInfo);
+        echo 'El mensaje no pudo ser enviado. Intente de nuevo más tarde.';
     }
 }
 ?>
