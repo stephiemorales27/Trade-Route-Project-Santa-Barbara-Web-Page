@@ -1,92 +1,94 @@
-# Trade Route Project: Santa Barbara Web Page
+# Santa Barbara Trade Route: Web Platform for Local Businesses
 
-## Overview
+A website built for a university community service project (TCU) to help local restaurants and businesses in Santa Barbara, Costa Rica, become easier to find, contact and visit.
 
-This is a comprehensive web application dedicated to showcasing the trade routes, attractions, and dining experiences of Santa Barbara. It integrates front‑end and back‑end components to deliver a responsive and user‑friendly interface. The application includes:
-
-### Key Features
-
-- **Restaurant Directory & Information** - Browse and explore restaurants in Santa Barbara with detailed information, elements, and dining options
-- **Weather Integration** - Real-time weather information and forecasts for Santa Barbara to help plan your visit
-- **QR Code Generator** - Generate and scan QR codes for easy access to location information and sharing
-- **Contact Form** - User-friendly contact form with email integration for inquiries and feedback
-- **Responsive Design** - Built with the Materialize CSS framework for a modern, mobile-friendly interface
-
-### Technologies Used
-
-- **Frontend:** HTML5, CSS3, JavaScript, Materialize CSS Framework
-- **Backend:** PHP
-- **Email Service:** PHPMailer for secure email handling
-- **Design Framework:** Materialize v0.97.7
-
-### Project Structure
-
-```
-Trade-Route-Project-Santa-Barbara-Web-Page/
-├── css/                          # Stylesheets and custom styles
-├── js/                           # JavaScript functionality
-├── fonts/                        # Custom fonts
-├── materialize/                  # Materialize CSS framework files
-├── PHPMailer/                    # PHPMailer library for email handling
-├── contact/                      # Contact form and backend processing
-├── Restaurants of Santa Barbara and Elements/  # Restaurant data and content
-├── Weather and QR Code Applications/  # Weather and QR code integration
-└── README.md                     # Project documentation
-```
-
-### Installation & Setup
-
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/stephiemorales27/Trade-Route-Project-Santa-Barbara-Web-Page.git
-   ```
-
-2. **Local Server Setup**
-   - This project requires a local PHP server to run properly
-   - Use XAMPP, WAMP, or MAMP to set up a local development environment
-
-3. **Navigate to the Project**
-   ```bash
-   cd Trade-Route-Project-Santa-Barbara-Web-Page
-   ```
-
-4. **Start Your Local Server**
-   - Place the project folder in your server's htdocs (XAMPP) or www (WAMP) directory
-   - Start Apache and PHP modules
-   - Access the application through `http://localhost/Trade-Route-Project-Santa-Barbara-Web-Page`
-
-### Usage
-
-- **Explore Restaurants** - Navigate through the restaurant section to discover dining options in Santa Barbara
-- **Check Weather** - View current weather conditions before planning your activities
-- **Generate QR Codes** - Create QR codes for easy sharing and location access
-- **Contact Us** - Use the contact form to submit inquiries or feedback
-
-### Browser Compatibility
-
-The application is compatible with:
-- Chrome 35+
-- Firefox 31+
-- Safari 7+
-- IE 10+
-
-### Contributing
-
-We welcome contributions! If you'd like to improve this project:
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-### License
-
-This project is open source and available under the MIT License.
-
-### Contact
-
-For questions, suggestions, or feedback about the Trade Route Project, please reach out through the contact form on the website or visit our GitHub repository.
+**Role:** Programming Assistant, Web Development (Fundación SIFAIS, June to August 2023)
 
 ---
 
-**Last Updated:** March 2026
+## The problem
+
+Local businesses along the Santa Barbara trade route had little online presence. Visitors had no single place to:
+
+- find which restaurants and businesses were part of the route and what they offered
+- check the weather before planning a visit
+- get a location or page link easily on their phone
+- contact the organizers without writing from their own email app
+
+The organizers needed something simple that worked on any device and that non-technical staff could receive messages from.
+
+## The solution
+
+I built a responsive website that puts everything a visitor needs in one place:
+
+| Need | What I built |
+|---|---|
+| Discover the businesses | A restaurant directory with details for each place ([add number] listed) |
+| Plan the visit | A weather page using the OpenWeatherMap API |
+| Share or reach a location quickly | A QR code generator |
+| Ask questions | A contact form that sends the message by email using PHP and PHPMailer |
+| Quick chat | A WhatsApp button that opens a direct conversation |
+| Use it on a phone | A responsive layout built with [Bootstrap / Materialize: keep only the one you used] |
+
+## How it works
+
+- **Front end:** HTML5, CSS3, JavaScript and [Bootstrap / Materialize].
+- **Weather:** the page calls the OpenWeatherMap API and shows the current conditions.
+- **Contact form:** the form posts to a PHP script that validates the input and sends the email through PHPMailer using Gmail SMTP.
+
+## Security decisions
+
+The first version had credentials written directly in the code. After reviewing it, I changed it so that the project is safe to publish:
+
+- SMTP credentials and the destination email are stored in `config.php`, which is **excluded from GitHub** with `.gitignore`. A `config.example.php` shows the expected format.
+- The weather API key is stored in `keyclima.js` (also ignored), with a `keyclima.example.js` template.
+- Form inputs are sanitized with `htmlspecialchars` and the email is validated with `filter_var`.
+- Attachments are limited to images of up to 2 MB.
+- Error details are written to the server log and never shown to visitors.
+
+## Project structure
+
+```
+Trade-Route-Project-Santa-Barbara-Web-Page/
+├── css/                  # Stylesheets
+├── js/                   # JavaScript
+├── fonts/
+├── PHPMailer/            # Email library (not modified)
+├── contact/              # Contact form and sendmail.php
+├── Restaurants of Santa Barbara and Elements/
+└── Weather and QR Code Applications/
+```
+
+## How to run it locally
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/stephiemorales27/Trade-Route-Project-Santa-Barbara-Web-Page.git
+   ```
+2. Place the folder in the `htdocs` directory of XAMPP (or `www` in WAMP/MAMP) and start Apache.
+3. Create `config.php` next to `sendmail.php`, using `config.example.php` as a model:
+   ```php
+   <?php
+   return [
+       'smtp_user' => 'your-email@gmail.com',
+       'smtp_pass' => 'your-gmail-app-password',
+       'to_email'  => 'where-messages-should-arrive@example.com',
+   ];
+   ```
+4. Copy `keyclima.example.js` to `keyclima.js` and add your own OpenWeatherMap API key.
+5. Open `http://localhost/Trade-Route-Project-Santa-Barbara-Web-Page`.
+
+## What I learned
+
+- Turning a community's need into a concrete list of features.
+- Connecting a front end to a PHP back end that sends email.
+- Protecting credentials in a public repository.
+- Building a site that staff without technical knowledge can receive messages from.
+
+
+## License
+
+MIT License.
+
+---
+*Built by [Stephanie Morales Villalobos](https://github.com/stephiemorales27).*
